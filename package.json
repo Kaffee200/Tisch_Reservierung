@@ -1,0 +1,57 @@
+{
+	"name": "next-project-start",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build",
+		"start": "next start",
+		"lint": "next lint",
+		"vercel-build": "prisma generate && prisma migrate deploy && next build",
+		"seed": "ts-node prisma/seed.ts"
+	},
+	"dependencies": {
+		"@prisma/client": "^6.15.0",
+		"@prisma/extension-accelerate": "^2.0.2",
+		"babel-plugin-react-compiler": "^19.1.0-rc.3",
+		"downshift": "^9.0.10",
+		"es-toolkit": "^1.39.10",
+		"framer-motion": "^12.23.12",
+		"graphql": "^16.11.0",
+		"graphql-request": "^7.2.0",
+		"maplibre-gl": "^5.7.1",
+		"motion": "^12.23.12",
+		"next": "^15.5.2",
+		"next-auth": "^5.0.0-beta.29",
+		"open-props": "^1.7.16",
+		"react": "^19.1.1",
+		"react-dom": "^19.1.1",
+		"react-icons": "^5.5.0",
+		"redaxios": "^0.5.1",
+		"server-only": "^0.0.1",
+		"slug": "^11.0.0",
+		"up-fetch": "^2.4.0",
+		"zod": "^4.1.5",
+		"zod-form-data": "^3.0.1"
+	},
+	"devDependencies": {
+		"@total-typescript/ts-reset": "^0.6.1",
+		"@types/node": "^24.3.1",
+		"@types/react": "^19.1.12",
+		"@types/react-dom": "^19.1.9",
+		"@types/slug": "^5.0.9",
+		"cssnano": "^7.1.1",
+		"eslint": "^9.35.0",
+		"eslint-config-next": "^15.5.2",
+		"postcss-import": "^16.1.1",
+		"postcss-jit-props": "^1.0.16",
+		"postcss-preset-env": "^10.3.1",
+		"prisma": "^6.15.0",
+		"ts-node": "^10.9.2",
+		"typescript": "^5.9.2"
+	},
+	"browserslist": [
+		"defaults"
+	]
+}

@@ -1,0 +1,24 @@
+.location-finder {
+	.location-finder__error {
+		display: block;
+	}
+	.location-finder__show-map,
+	.location-finder__show-all {
+		margin-block: 1rem;
+		small {
+			display: block;
+		}
+	}
+}
+
+/* Der Karten-Container muss eine Höhe haben, sonst wird die Karte nicht sichtbar dargestellt! */
+.location-finder__map {
+	block-size: max(500px, 40dvh);
+}
+
+.location-finder__marker {
+	color: var(--red-7);
+	&:hover {
+		color: var(--red-9);
+	}
+}
