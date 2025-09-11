@@ -8,27 +8,28 @@ datasource db {
 }
 
 model User {
-  id            String        @id @default(cuid())
-  name          String?
-  email         String?       @unique
-  emailVerified DateTime?
-  image         String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  accounts      Account[]
-  reservations  Reservation[]
-  sessions      Session[]
+  id          String        @id @default(uuid())
+  name        String
+  email       String        @unique
+  createdAt   DateTime      @default(now())
+  password    String?
+  role        Role          @default(USER)
+  Account     Account[]
+  Reservation Reservation[]
+  Session     Session[]
 }
 
 model Restaurant {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  address     String?
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  tables      Table[]
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  address      String?
+  description  String?
+  image        String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  tables       Table[]
+  reservations Reservation[]
 }
 
 model Table {
@@ -42,23 +43,26 @@ model Table {
   height       Float?
   radius       Float?
   rotation     Float?
+  isSpecial    Boolean       @default(false) // 👈 NEU
   restaurantId String
   reservations Reservation[]
   restaurant   Restaurant    @relation(fields: [restaurantId], references: [id])
 }
 
 model Reservation {
-  id        String   @id @default(cuid())
-  start     DateTime
-  end       DateTime
-  partySize Int
-  notes     String?
-  userId    String?
-  tableId   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  table     Table    @relation(fields: [tableId], references: [id])
-  user      User?    @relation(fields: [userId], references: [id])
+  id           String     @id @default(cuid())
+  start        DateTime
+  end          DateTime
+  partySize    Int
+  notes        String?
+  userId       String?
+  tableId      String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  table        Table      @relation(fields: [tableId], references: [id])
+  user         User?      @relation(fields: [userId], references: [id])
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  restaurantId String
 
   @@index([tableId, start, end])
 }
@@ -100,4 +104,9 @@ model VerificationToken {
 enum TableShape {
   RECT
   CIRCLE
+}
+
+enum Role {
+  USER
+  ADMIN
 }

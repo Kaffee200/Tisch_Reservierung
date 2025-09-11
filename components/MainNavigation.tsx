@@ -21,15 +21,17 @@ type LinkTarget = {
 
 const linkTargets = [
 	{ text: 'Startseite', url: '/' },
-	{ text: 'Restaurants', url: '/restaurants' },
-	{ text: 'Reservierungen', url: '/meine-reservierungen', isPrivate: true },
-	{ text: 'Login', url: '/login' },
+	{ text: 'Admin-Dashboard', url: '/admin' }, // 👈 NEU
 ] satisfies LinkTarget[];
 
 type Props = {
 	isLoggedIn: boolean;
+	isAdmin?: boolean;
 };
-export default function MainNavigation({ isLoggedIn }: Props) {
+
+<MainNavigation isLoggedIn={true} isAdmin={true} />;
+
+export default function MainNavigation({ isLoggedIn, isAdmin }: Props) {
 	const [isOpen, toggleMenu, , , closeMenu] = useToggle(false);
 	/* Wenn pathname sich ändert, soll das Menü geschlossen werden. */
 	const pathname = usePathname();
@@ -67,7 +69,7 @@ export default function MainNavigation({ isLoggedIn }: Props) {
 							delayChildren: stagger(0.1),
 						}}
 					>
-						{getMenuItems(linkTargets, pathname, isLoggedIn)}
+						{getMenuItems(linkTargets, pathname, isLoggedIn, isAdmin)}
 					</motion.ul>
 				)}
 			</AnimatePresence>
@@ -78,7 +80,8 @@ export default function MainNavigation({ isLoggedIn }: Props) {
 function getMenuItems(
 	linkTargets: LinkTarget[],
 	pathname: string,
-	isLoggedIn = false
+	isLoggedIn = false,
+	isAdmin = false
 ) {
 	/*         <li>
             <Link className="main-navigation__link" href="/team">Team</Link>
@@ -97,10 +100,13 @@ function getMenuItems(
 	};
 
 	return linkTargets
-		.filter(({ isPrivate = false }) => !isPrivate || isLoggedIn)
+		.filter(({ isPrivate, url }) => {
+			if (!isPrivate) return true;
+			if (url === '/admin') return isAdmin; // 👈 Nur Admins sehen diesen Link
+			return isLoggedIn;
+		})
 		.map(({ url, text }) => {
 			const isCurrentPage = url === pathname;
-
 			const cssClasses = `main-navigation__link ${
 				isCurrentPage ? 'main-navigation__link--current' : ''
 			}`;

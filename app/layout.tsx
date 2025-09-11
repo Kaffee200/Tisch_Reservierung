@@ -11,8 +11,6 @@ import { Karla, Merriweather } from 'next/font/google';
 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-// import auth from '@/components/Auth/auth';
-import { auth } from '@/components/Auth/auth';
 
 // https://nextjs.org/docs/app/building-your-application/optimizing/metadata
 // https://nextjs.org/docs/app/api-reference/functions/generate-metadata
@@ -54,9 +52,6 @@ export default async function RootLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	const session = await auth(); // Neue Methode in v5
-	const isLoggedIn = Boolean(session);
-
 	return (
 		<html
 			lang="de"
@@ -65,7 +60,7 @@ export default async function RootLayout({
 		>
 			<body>
 				<div className="site-wrapper">
-					<Header isLoggedIn={isLoggedIn} />
+					<Header />
 					<main className="site-content" style={{ minHeight: '70vh' }}>
 						{children}
 					</main>

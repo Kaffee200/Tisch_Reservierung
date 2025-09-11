@@ -1,19 +1,50 @@
 import { prisma } from '@/lib/prisma';
 import Link from 'next/link';
+import styles from './page.module.css';
 
 export default async function RestaurantsPage() {
-	const restaurants = await prisma.restaurant.findMany();
+	try {
+		type Restaurant = {
+			id: number;
+			name: string;
+			slug: string;
+			image: string;
+		};
+		const restaurants: Restaurant[] = await prisma.restaurant.findMany();
 
-	return (
-		<main className="default-layout">
-			<h1>Online Tisch Reservierung</h1>
-			<ul>
-				{restaurants.map((r) => (
-					<li key={r.id}>
-						<Link href={`/restaurants/${r.slug}`}>{r.name}</Link>
-					</li>
-				))}
-			</ul>
-		</main>
-	);
+		return (
+			<main className="default-layout">
+				<h1>Online Tisch Reservierung</h1>
+				<div className={styles.restaurantGrid}>
+					{restaurants.map((r: Restaurant) => (
+						<Link
+							key={r.id}
+							href={`/restaurants/${r.slug}`}
+							className={styles.restaurantCard}
+						>
+							<img
+								src={
+									r.image
+										? `/${r.image.replace(/^\/?/, '')}`
+										: '/img/default.jpg'
+								}
+								alt={r.name}
+							/>
+
+							<h2>{r.name}</h2>
+							<p>Jetzt reservieren</p>
+						</Link>
+					))}
+				</div>
+			</main>
+		);
+	} catch (error) {
+		console.error('Fehler beim Laden der Restaurants:', error);
+		return (
+			<main className="default-layout">
+				<h1>Fehler beim Laden der Restaurants</h1>
+				<p>{String(error)}</p>
+			</main>
+		);
+	}
 }

@@ -1,20 +1,24 @@
-// app/restaurants/[slug]/page.tsx
+import { ReservierenFormWrapper } from './ReservierenFormWrapper';
 import { prisma } from '@/lib/prisma';
-import { notFound } from 'next/navigation';
-import { ReservierenForm } from './reservieren-form';
 
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page({
+	params,
+}: {
+	params: Promise<{ slug: string }>;
+}) {
+	const { slug } = await params; // ← das ist jetzt korrekt
 	const restaurant = await prisma.restaurant.findUnique({
-		where: { slug: params.slug },
+		where: { slug },
 		include: { tables: true },
 	});
+
 	if (!restaurant) return notFound();
 
 	return (
 		<div className="container" style={{ padding: '2rem 0' }}>
 			<h1>{restaurant.name}</h1>
 			<p style={{ color: 'var(--muted)' }}>{restaurant.description}</p>
-			<ReservierenForm
+			<ReservierenFormWrapper
 				restaurantId={restaurant.id}
 				tables={restaurant.tables}
 			/>

@@ -1,23 +1,106 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tischplan } from '@/components/Tischplan';
-import { handleSignIn } from '@/app/actions/auth';
 
-export function ReservierenForm({
-	restaurantId,
-	tables,
-}: {
+type Props = {
 	restaurantId: string;
-	tables: any[];
-}) {
-	const [start, setStart] = useState<string>('');
-	const [end, setEnd] = useState<string>('');
+	tables: Array<{ id: string; shape: string; seats: number }>;
+};
+
+export default function ReservierenForm({ restaurantId, tables }: Props) {
+	// Alle Hooks zuerst!
+	const [start, setStart] = useState('');
+	const [end, setEnd] = useState('');
+	const [name, setName] = useState('');
+	const [email, setEmail] = useState('');
 	const [partySize, setPartySize] = useState<number>(2);
 	const [selected, setSelected] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
+	const [reservierteTische, setReservierteTische] = useState<string[]>([]);
+
+	//  Reservierte Tische farbig markieren
+	useEffect(() => {
+		const fetchReservations = async () => {
+			const res = await fetch(
+				`/api/reservations-clean?start=${start}&end=${end}`
+			);
+			const data = await res.json();
+			const belegteTische = data.map((r: any) => r.tableId);
+			setReservierteTische(belegteTische);
+		};
+
+		fetchReservations();
+	}, [start, end]);
+
+	const tablesMitStatus = tables.map((t) => ({
+		...t,
+		reserved: reservierteTische.includes(t.id),
+	}));
+
+	<Tischplan tables={tablesMitStatus} onSelect={(id) => setSelected(id)} />;
+
+	useEffect(() => {
+		const now = new Date();
+		const startISO = now.toISOString().slice(0, 16);
+		const endDate = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+		const endISO = endDate.toISOString().slice(0, 16);
+
+		setStart(startISO);
+		setEnd(endISO);
+	}, []);
+
+	// Bedingung erst nach allen Hooks
+	if (!start || !end) return null;
+
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setLoading(true);
+
+		if (!selected) {
+			alert('Bitte wähle einen Tisch aus.');
+			setLoading(false);
+			return;
+		}
+
+		const requestBody = {
+			tableId: selected,
+			restaurantId,
+			start,
+			end,
+			partySize,
+			name,
+			email,
+		};
+
+		try {
+			console.log(requestBody);
+			const res = await fetch('/api/reservations-clean', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(requestBody),
+			});
+
+			if (res.ok) {
+				const data = await res.json();
+				alert(`Reservierung bestätigt für ${name}!`);
+			} else {
+				const error = await res.json();
+				const message =
+					typeof error === 'object' && error !== null && 'error' in error
+						? (error as { error: string }).error
+						: 'Unbekannter Fehler bei der Reservierung.';
+				alert(`Fehler: ${message}`);
+			}
+		} catch (err) {
+			alert('Netzwerkfehler oder Server nicht erreichbar.');
+		} finally {
+			setLoading(false);
+		}
+	};
 
 	return (
 		<div
+			className="reservierung-grid"
 			style={{
 				display: 'grid',
 				gap: 16,
@@ -26,30 +109,10 @@ export function ReservierenForm({
 				marginTop: 24,
 			}}
 		>
-			<Tischplan
-				tables={tables.map((t) => ({ ...t, reserved: false }))}
-				onSelect={(id) => setSelected(id)}
-			/>
+			<Tischplan tables={tablesMitStatus} onSelect={(id) => setSelected(id)} />
+
 			<form
-				action={handleSignIn}
-				onSubmit={async (e) => {
-					e.preventDefault();
-					setLoading(true);
-					const res = await fetch('/api/reservations', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({
-							restaurantId,
-							tableId: selected,
-							start,
-							end,
-							partySize,
-						}),
-					});
-					setLoading(false);
-					if (res.ok) alert('Reservierung bestätigt!');
-					else alert('Konnte nicht reservieren.');
-				}}
+				onSubmit={handleSubmit}
 				style={{
 					display: 'grid',
 					gap: 12,
@@ -58,37 +121,66 @@ export function ReservierenForm({
 					borderRadius: 16,
 				}}
 			>
-				<label>
+				<label htmlFor="start">
 					<span>Start</span>
 					<input
+						id="start"
 						type="datetime-local"
 						value={start}
 						onChange={(e) => setStart(e.target.value)}
 						required
 					/>
 				</label>
-				<label>
+
+				<label htmlFor="end">
 					<span>Ende</span>
 					<input
+						id="end"
 						type="datetime-local"
 						value={end}
 						onChange={(e) => setEnd(e.target.value)}
 						required
 					/>
 				</label>
-				<label>
+
+				<label htmlFor="partySize">
 					<span>Personen</span>
 					<input
+						id="partySize"
 						type="number"
 						min={1}
 						value={partySize}
 						onChange={(e) => setPartySize(Number(e.target.value))}
 					/>
 				</label>
+
+				<label htmlFor="name">
+					<span>Name</span>
+					<input
+						id="name"
+						type="text"
+						value={name}
+						onChange={(e) => setName(e.target.value)}
+						required
+					/>
+				</label>
+
+				<label htmlFor="email">
+					<span>E-Mail</span>
+					<input
+						id="email"
+						type="email"
+						value={email}
+						onChange={(e) => setEmail(e.target.value)}
+						required
+					/>
+				</label>
+
 				<button disabled={!selected || loading}>
 					{loading ? 'Reserviere...' : 'Reservieren'}
 				</button>
 			</form>
+
 			<style jsx>{`
 				label {
 					display: grid;
@@ -96,11 +188,12 @@ export function ReservierenForm({
 					color: var(--muted);
 				}
 				input {
-					background: #0f1015;
 					border: 1px solid rgba(255, 255, 255, 0.08);
 					padding: 10px 12px;
 					border-radius: 10px;
 					color: var(--text);
+					z-index: 10;
+					position: relative;
 				}
 				input:focus {
 					outline: none;
@@ -108,7 +201,7 @@ export function ReservierenForm({
 					border-color: transparent;
 				}
 				@media (max-width: 900px) {
-					div {
+					.reservierung-grid {
 						grid-template-columns: 1fr;
 					}
 				}

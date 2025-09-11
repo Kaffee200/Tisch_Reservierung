@@ -1,0 +1,41 @@
+.restaurantGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 1.5rem;
+	margin-top: 2rem;
+}
+
+.restaurantCard {
+	background-color: rgb(238, 213, 72);
+	padding: 1rem;
+	border-radius: 12px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+	text-decoration: none;
+	color: inherit;
+	display: flex;
+	flex-direction: column;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	font-size: 1rem;
+}
+
+.restaurantCard:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.restaurantCard h2 {
+	font-size: 2.3em; /* Skaliert relativ zur Card */
+	overflow-wrap: anywhere;
+}
+
+.restaurantCard p {
+	color: var(--muted, #666);
+	font-size: 1.5rem;
+}
+
+.restaurantImage {
+	width: 100%;
+	height: 200px;
+	object-fit: cover;
+	border-radius: 8px;
+}
