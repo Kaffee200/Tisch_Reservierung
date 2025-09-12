@@ -1,5 +1,9 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import styles from './AdminDashboard.module.css';
+import UserGreeting from './UserGreeting';
+import LogoutButton from './LogoutButton';
 
 export default function AdminDashboard() {
 	const [reservierungen, setReservierungen] = useState([]);
@@ -40,6 +44,7 @@ export default function AdminDashboard() {
 
 	return (
 		<div style={{ padding: '2rem' }}>
+			<UserGreeting />
 			<h1>🛠️ Admin-Dashboard</h1>
 
 			<div style={{ marginBottom: '1rem' }}>
@@ -116,6 +121,7 @@ export default function AdminDashboard() {
 					))}
 				</tbody>
 			</table>
+			<LogoutButton />
 		</div>
 	);
 }

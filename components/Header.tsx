@@ -15,15 +15,17 @@ export default function Header({ isLoggedIn }: Props) {
 
 	return (
 		<header className="site-header">
+			{/* Link + Logo */}
+
 			{isHomePage ? (
-				<div className="site-header__title">
-					<LogoContent />
-				</div>
+				<LogoContent />
 			) : (
-				<Link className="site-header__title" href="/">
+				<Link href="/">
 					<LogoContent />
 				</Link>
 			)}
+
+			{/* Navigation + ThemeToggle */}
 
 			<MainNavigation isLoggedIn={isLoggedIn} />
 		</header>
@@ -34,8 +36,7 @@ function LogoContent() {
 	return (
 		<>
 			{/* <TbAtom />*/} <img className="logo" src="/tisch.webp" alt="Logo" />
-			{'   '}
-			&nbsp;&nbsp;Tisch Reservierung
+			{'  '} &nbsp;&nbsp;&nbsp;&nbsp; <h3>Tischreservierung</h3>
 		</>
 	);
 }

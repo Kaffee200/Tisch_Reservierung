@@ -1,7 +1,25 @@
-// auth.ts (im Root-Verzeichnis, also direkt unter /Projekt_Tisch_Reservierung)
+// ./auth.ts
 import NextAuth from 'next-auth';
-import GitHub from 'next-auth/providers/github';
+import Credentials from 'next-auth/providers/credentials';
 
-export const { auth, signIn, signOut, handlers } = NextAuth({
-	providers: [GitHub],
+export const { auth, handlers, signIn, signOut } = NextAuth({
+	providers: [
+		Credentials({
+			credentials: {
+				username: { label: 'Benutzername', type: 'text' },
+				password: { label: 'Passwort', type: 'password' },
+			},
+			async authorize(credentials) {
+				if (
+					credentials?.username === 'admin' &&
+					credentials?.password === 'geheim123'
+				) {
+					return { id: '1', name: 'Admin', email: 'admin@example.com' };
+				}
+				return null;
+			},
+		}),
+	],
+	session: { strategy: 'jwt' },
+	pages: { signIn: '/login' },
 });

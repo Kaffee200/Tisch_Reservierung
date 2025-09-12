@@ -12,6 +12,10 @@ import { Karla, Merriweather } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
+import SessionWrapper from '@/components/SessionWrapper';
+
+import '@/app/globals.css';
+
 // https://nextjs.org/docs/app/building-your-application/optimizing/metadata
 // https://nextjs.org/docs/app/api-reference/functions/generate-metadata
 export const metadata: Metadata = {
@@ -47,25 +51,23 @@ const merriweatherStyles = Merriweather({
 	variable: '--font-merriweather',
 });
 
-export default async function RootLayout({
+export default function RootLayout({
 	children,
 }: {
 	children: React.ReactNode;
 }) {
 	return (
-		<html
-			lang="de"
-			data-theme="light"
-			className={`${karlaStyles.variable}  ${merriweatherStyles.variable}`}
-		>
+		<html lang="de">
 			<body>
-				<div className="site-wrapper">
-					<Header />
-					<main className="site-content" style={{ minHeight: '70vh' }}>
-						{children}
-					</main>
-					<Footer />
-				</div>
+				<SessionWrapper>
+					<div className="site-wrapper">
+						<Header />
+						<main className="site-content" style={{ minHeight: '70vh' }}>
+							{children}
+						</main>
+						<Footer />
+					</div>
+				</SessionWrapper>
 			</body>
 		</html>
 	);

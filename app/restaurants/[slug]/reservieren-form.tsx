@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Tischplan } from '@/components/Tischplan';
+import { useRouter } from 'next/navigation';
 
 type Props = {
 	restaurantId: string;
@@ -17,6 +18,7 @@ export default function ReservierenForm({ restaurantId, tables }: Props) {
 	const [selected, setSelected] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [reservierteTische, setReservierteTische] = useState<string[]>([]);
+	const router = useRouter();
 
 	//  Reservierte Tische farbig markieren
 	useEffect(() => {
@@ -82,7 +84,16 @@ export default function ReservierenForm({ restaurantId, tables }: Props) {
 
 			if (res.ok) {
 				const data = await res.json();
-				alert(`Reservierung bestätigt für ${name}!`);
+
+				const query = new URLSearchParams({
+					restaurant: restaurantId,
+					datum: start.slice(0, 10),
+					zeit: start.slice(11, 16),
+					tisch: selected!,
+					name,
+				});
+
+				router.push(`/reservierung/erfolg?${query.toString()}`);
 			} else {
 				const error = await res.json();
 				const message =
