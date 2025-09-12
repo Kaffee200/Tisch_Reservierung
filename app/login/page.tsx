@@ -5,21 +5,20 @@ import { signIn } from 'next-auth/react'; // ← das ist korrekt für Client Com
 import { useState } from 'react';
 
 export default function LoginPage() {
-	const [username, setUsername] = useState('');
+	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [error, setError] = useState('');
 
-	const handleLogin = async (e: React.FormEvent) => {
-		e.preventDefault();
-
-		const res = await signIn('credentials', {
-			redirect: true,
-			username,
-			password,
-			callbackUrl: '/admin',
+	const handleLogin = async () => {
+		const res = await fetch('/api/login', {
+			method: 'POST',
+			body: JSON.stringify({ email, password }),
+			headers: { 'Content-Type': 'application/json' },
 		});
 
-		if (res?.error) {
+		const data = await res.json();
+
+		if (data.error) {
 			setError('Login fehlgeschlagen. Bitte prüfen Sie Ihre Eingaben.');
 		}
 	};

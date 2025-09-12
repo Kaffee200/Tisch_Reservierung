@@ -61,7 +61,7 @@ export default function RootLayout({
 			<body>
 				<SessionWrapper>
 					<div className="site-wrapper">
-						<Header />
+						<Header isLoggedIn={true} />
 						<main className="site-content" style={{ minHeight: '70vh' }}>
 							{children}
 						</main>

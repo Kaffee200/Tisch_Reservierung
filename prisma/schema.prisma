@@ -109,4 +109,5 @@ enum TableShape {
 enum Role {
   USER
   ADMIN
+  GUEST
 }
