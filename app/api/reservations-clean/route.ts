@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
 				user: true,
 				restaurant: true,
 			},
-		})) as Reservation[];
+		})) satisfies Reservation[];
 
 		return NextResponse.json(reservations);
 	} catch (error: any) {
