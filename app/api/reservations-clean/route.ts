@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import type { Reservation } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 import { reservationSchema } from '@/lib/validation/reservation-schema';
 import { Role } from '@prisma/client';
 
@@ -62,8 +62,12 @@ export async function GET(request: NextRequest) {
 		if (restaurantId) {
 			where.restaurantId = restaurantId;
 		}
+		import { prisma } from '@/lib/prisma';
 
-		const reservations = await (prisma.reservation.findMany as any)({
+		const findMany = prisma.reservation
+			.findMany as Prisma.ReservationDelegate['findMany'];
+
+		const reservations = await findMany({
 			where,
 			include: {
 				table: true,
