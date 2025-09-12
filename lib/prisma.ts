@@ -1,32 +1,13 @@
-// https://www.prisma.io/docs/guides/nextjs
-
 import { PrismaClient } from '@prisma/client';
 import { withAccelerate } from '@prisma/extension-accelerate';
 
-const globalForPrisma = globalThis as unknown as {
-	prisma: PrismaClient | undefined;
-};
+const globalForPrisma = globalThis as { prisma?: PrismaClient };
 
-const prisma =
+const prismaClient =
 	globalForPrisma.prisma ?? new PrismaClient().$extends(withAccelerate());
 
 if (process.env.NODE_ENV !== 'production') {
-	globalForPrisma.prisma = prisma;
+	globalForPrisma.prisma = prismaClient;
 }
 
-export { prisma };
-
-// import { PrismaClient } from '../lib/generated/prisma';
-
-/*
-const globalForPrisma = global as unknown as {
-	prisma: PrismaClient;
-};
-
-const prisma =
-	globalForPrisma.prisma || new PrismaClient().$extends(withAccelerate());
-
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
-export default prisma;
-*/
+export const prisma = prismaClient;
