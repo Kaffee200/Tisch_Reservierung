@@ -1,6 +1,5 @@
-import { NextResponse, NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '@prisma/client';
 import { reservationSchema } from '@/lib/validation/reservation-schema';
 import { Role } from '@prisma/client';
 
@@ -10,42 +9,23 @@ export async function GET(request: NextRequest) {
 		const filter = searchParams.get('filter');
 		const restaurantId = searchParams.get('restaurantId');
 
-		// Dynamisches Filterobjekt
-		const where: any = {};
+		const where: Record<string, any> = {};
 
-		// Zeitraumfilter
+		// 📅 Zeitraumfilter
+		const now = new Date();
 		if (filter === 'heute') {
-			const now = new Date();
-			const startOfDay = new Date(
-				now.getFullYear(),
-				now.getMonth(),
-				now.getDate()
-			);
-			const endOfDay = new Date(
-				now.getFullYear(),
-				now.getMonth(),
-				now.getDate() + 1
-			);
-			where.start = { gte: startOfDay };
-			where.end = { lte: endOfDay };
+			where.start = { gte: new Date(now.setHours(0, 0, 0, 0)) };
+			where.end = { lte: new Date(now.setHours(23, 59, 59, 999)) };
 		} else if (filter === 'woche') {
-			const now = new Date();
-			const startOfWeek = new Date(
-				now.getFullYear(),
-				now.getMonth(),
-				now.getDate() - now.getDay()
-			);
-			const endOfWeek = new Date(
-				now.getFullYear(),
-				now.getMonth(),
-				now.getDate() + (6 - now.getDay())
-			);
-			where.start = { gte: startOfWeek };
-			where.end = { lte: endOfWeek };
+			const start = new Date(now);
+			start.setDate(now.getDate() - now.getDay());
+			const end = new Date(start);
+			end.setDate(start.getDate() + 6);
+			where.start = { gte: start };
+			where.end = { lte: end };
 		} else if (filter === 'monat') {
-			const now = new Date();
-			const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-			const endOfMonth = new Date(
+			const start = new Date(now.getFullYear(), now.getMonth(), 1);
+			const end = new Date(
 				now.getFullYear(),
 				now.getMonth() + 1,
 				0,
@@ -54,19 +34,16 @@ export async function GET(request: NextRequest) {
 				59,
 				999
 			);
-			where.start = { gte: startOfMonth };
-			where.end = { lte: endOfMonth };
+			where.start = { gte: start };
+			where.end = { lte: end };
 		}
 
-		// Restaurantfilter
+		// 🏢 Restaurantfilter
 		if (restaurantId) {
 			where.restaurantId = restaurantId;
 		}
 
-		const findMany = prisma.reservation
-			.findMany as Prisma.ReservationDelegate['findMany'];
-
-		const reservations = await findMany({
+		const reservations = await prisma.reservation.findMany({
 			where,
 			include: {
 				table: true,
@@ -76,10 +53,10 @@ export async function GET(request: NextRequest) {
 		});
 
 		return NextResponse.json(reservations);
-	} catch (error: any) {
+	} catch (error) {
 		console.error('❌ Fehler beim Laden:', error);
 		return NextResponse.json(
-			{ error: error.message || 'Interner Serverfehler' },
+			{ error: 'Interner Serverfehler' },
 			{ status: 500 }
 		);
 	}
@@ -88,8 +65,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
 	try {
 		const body = await request.json();
-		console.log('📦 Request Body:', body);
-
 		const parsed = reservationSchema.parse(body);
 
 		const user = await prisma.user.upsert({
@@ -102,15 +77,6 @@ export async function POST(request: NextRequest) {
 			},
 		});
 
-		console.log('📦 Reservierung wird erstellt mit:', {
-			tableId: parsed.tableId,
-			restaurantId: parsed.restaurantId,
-			start: parsed.start,
-			end: parsed.end,
-			partySize: parsed.partySize,
-			userId: user.id,
-		});
-
 		const reservation = await prisma.reservation.create({
 			data: {
 				tableId: parsed.tableId,
@@ -118,17 +84,15 @@ export async function POST(request: NextRequest) {
 				start: new Date(parsed.start),
 				end: new Date(parsed.end),
 				partySize: parsed.partySize,
-				userId: user.id, // ✅ Jetzt existiert `user`
+				userId: user.id,
 			},
 		});
-		console.log('👤 Benutzer angelegt oder gefunden:', user);
-		console.log('📅 Reservierung erfolgreich erstellt:', reservation);
 
 		return NextResponse.json({ ok: true, reservation });
-	} catch (error: any) {
-		console.error('❌ Interner Fehler:', error);
+	} catch (error) {
+		console.error('❌ Fehler beim Erstellen der Reservierung:', error);
 		return NextResponse.json(
-			{ error: error.message || 'Interner Serverfehler' },
+			{ error: 'Interner Serverfehler' },
 			{ status: 500 }
 		);
 	}

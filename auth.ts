@@ -2,12 +2,7 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 
-export const {
-	auth,
-	handlers: { GET, POST },
-	signIn,
-	signOut,
-} = NextAuth({
+export const { auth } = NextAuth({
 	providers: [
 		Credentials({
 			name: 'Admin Login',

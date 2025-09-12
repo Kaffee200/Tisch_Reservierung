@@ -1,25 +1,29 @@
-// app/login/page.tsx
 'use client';
 
-import { signIn } from 'next-auth/react'; // ← das ist korrekt für Client Components
 import { useState } from 'react';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
-	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [error, setError] = useState('');
+	const router = useRouter();
 
-	const handleLogin = async () => {
-		const res = await fetch('/api/login', {
-			method: 'POST',
-			body: JSON.stringify({ email, password }),
-			headers: { 'Content-Type': 'application/json' },
+	const [username, setUsername] = useState('');
+
+	const handleLogin = async (e: React.FormEvent) => {
+		e.preventDefault();
+
+		const res = await signIn('credentials', {
+			redirect: false,
+			username,
+			password,
 		});
 
-		const data = await res.json();
-
-		if (data.error) {
+		if (res?.error) {
 			setError('Login fehlgeschlagen. Bitte prüfen Sie Ihre Eingaben.');
+		} else {
+			router.push('/admin'); // oder dein Dashboard-Pfad
 		}
 	};
 

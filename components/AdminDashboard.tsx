@@ -11,13 +11,25 @@ export default function AdminDashboard() {
 	const [restaurantId, setRestaurantId] = useState('');
 	const [zeitraum, setZeitraum] = useState('alle');
 
+	type Restaurant = {
+		id: string;
+		name: string;
+		// weitere Felder
+	};
+
+	type ApiResponse = {
+		restaurants: Restaurant[];
+	};
+
 	// Restaurants laden
 	useEffect(() => {
 		fetch('/api/restaurants')
 			.then((res) => res.json())
 			.then((data) => {
 				console.log('📦 Geladene Restaurants:', data);
-				setRestaurants(data);
+				// Sicherstellen, dass es ein Array ist
+				const safeArray = Array.isArray(data) ? data : data.restaurants ?? [];
+				setRestaurants(safeArray);
 			})
 			.catch((err) =>
 				console.error('❌ Fehler beim Laden der Restaurants:', err)
