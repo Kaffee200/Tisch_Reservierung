@@ -6,3 +6,7 @@ export function middleware(request: NextRequest) {
 	console.log('Middleware aktiv:', request.url);
 	return NextResponse.next();
 }
+
+export const config = {
+	matcher: ['/((?!api/auth).*)'], // schließt alle /api/auth-Routen aus
+};

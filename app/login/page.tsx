@@ -5,25 +5,24 @@ import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
+	const [username, setUsername] = useState('');
 	const [password, setPassword] = useState('');
 	const [error, setError] = useState('');
 	const router = useRouter();
 
-	const [username, setUsername] = useState('');
-
 	const handleLogin = async (e: React.FormEvent) => {
 		e.preventDefault();
 
-		const res = await signIn('credentials', {
+		const result = await signIn('credentials', {
 			redirect: false,
 			username,
 			password,
 		});
 
-		if (res?.error) {
-			setError('Login fehlgeschlagen. Bitte prüfen Sie Ihre Eingaben.');
+		if (result?.error) {
+			setError('Login fehlgeschlagen');
 		} else {
-			router.push('/admin'); // oder dein Dashboard-Pfad
+			router.push('/admin'); // eleganter als window.location.href
 		}
 	};
 

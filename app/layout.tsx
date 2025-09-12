@@ -14,7 +14,7 @@ import Footer from '@/components/Footer';
 
 import SessionWrapper from '@/components/SessionWrapper';
 
-import '@/app/globals.css';
+import { SessionProvider } from 'next-auth/react';
 
 // https://nextjs.org/docs/app/building-your-application/optimizing/metadata
 // https://nextjs.org/docs/app/api-reference/functions/generate-metadata
@@ -51,22 +51,14 @@ const merriweatherStyles = Merriweather({
 	variable: '--font-merriweather',
 });
 
-export default function RootLayout({
-	children,
-}: {
-	children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="de">
 			<body>
 				<SessionWrapper>
-					<div className="site-wrapper">
-						<Header isLoggedIn={true} />
-						<main className="site-content" style={{ minHeight: '70vh' }}>
-							{children}
-						</main>
-						<Footer />
-					</div>
+					<Header />
+					<main>{children}</main>
+					<Footer />
 				</SessionWrapper>
 			</body>
 		</html>

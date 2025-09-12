@@ -17,5 +17,5 @@ export default async function AdminPage() {
 		);
 	}
 
-	return <AdminDashboard />;
+	return <AdminDashboard session={session} />;
 }

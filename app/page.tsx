@@ -5,7 +5,7 @@ import styles from './page.module.css';
 export default async function RestaurantsPage() {
 	try {
 		type Restaurant = {
-			id: number;
+			id: string;
 			name: string;
 			slug: string;
 			image: string;
