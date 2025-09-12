@@ -62,7 +62,6 @@ export async function GET(request: NextRequest) {
 		if (restaurantId) {
 			where.restaurantId = restaurantId;
 		}
-		import { prisma } from '@/lib/prisma';
 
 		const findMany = prisma.reservation
 			.findMany as Prisma.ReservationDelegate['findMany'];
