@@ -63,14 +63,14 @@ export async function GET(request: NextRequest) {
 			where.restaurantId = restaurantId;
 		}
 
-		const reservations = (await prisma.reservation.findMany({
+		const reservations = await (prisma.reservation.findMany as any)({
 			where,
 			include: {
 				table: true,
 				user: true,
 				restaurant: true,
 			},
-		})) satisfies Reservation[];
+		});
 
 		return NextResponse.json(reservations);
 	} catch (error: any) {
