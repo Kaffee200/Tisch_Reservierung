@@ -1,7 +1,7 @@
 import CredentialsProvider from 'next-auth/providers/credentials';
-import NextAuth from 'next-auth';
+import type { NextAuthConfig } from 'next-auth';
 
-export const authOptions: NextAuthOptions = {
+export const authOptions: NextAuthConfig = {
 	providers: [
 		CredentialsProvider({
 			name: 'Admin Login',
