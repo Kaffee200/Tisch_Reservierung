@@ -5,6 +5,7 @@ export default function ReservierungErfolg() {
 	const params = useSearchParams();
 
 	const restaurant = params!.get('restaurant');
+	const name = params!.get('name');
 	const datum = params!.get('datum');
 	const zeit = params!.get('zeit');
 	const tisch = params!.get('tisch');

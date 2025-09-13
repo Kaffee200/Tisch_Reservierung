@@ -1,5 +1,6 @@
 import { ReservierenFormWrapper } from './ReservierenFormWrapper';
 import { prisma } from '@/lib/prisma';
+import { notFound } from 'next/navigation';
 
 export default async function Page({
 	params,
