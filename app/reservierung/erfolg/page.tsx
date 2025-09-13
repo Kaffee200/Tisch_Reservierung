@@ -4,11 +4,10 @@ import { useSearchParams } from 'next/navigation';
 export default function ReservierungErfolg() {
 	const params = useSearchParams();
 
-	const restaurant = params.get('restaurant');
-	const datum = params.get('datum');
-	const zeit = params.get('zeit');
-	const tisch = params.get('tisch');
-	const name = params.get('name');
+	const restaurant = params!.get('restaurant');
+	const datum = params!.get('datum');
+	const zeit = params!.get('zeit');
+	const tisch = params!.get('tisch');
 
 	return (
 		<div className="p-6">
