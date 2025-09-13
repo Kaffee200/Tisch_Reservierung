@@ -56,7 +56,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 		<html lang="de">
 			<body>
 				<SessionWrapper>
-					<Header />
+					<Header isLoggedIn={true} />
+
 					<main>{children}</main>
 					<Footer />
 				</SessionWrapper>
